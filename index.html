@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKYWATCHER — Global Weather</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="bg-canvas"></div>
+    <div class="stars"></div>
+
+    <div class="container">
+        <header>
+            <div>
+                <div class="logo">SKYWATCHER</div>
+                <div class="logo-sub">Global Weather Intelligence</div>
+            </div>
+            <div class="datetime" id="clock"></div>
+        </header>
+
+        <div class="search-wrap">
+            <input type="text" class="search-input" id="searchInput"
+                placeholder="Search any city or country… e.g. Tokyo, Mumbai, Paris"
+                autocomplete="off" />
+            <button class="search-btn" onclick="doSearch()">SEARCH</button>
+            <div class="suggestions" id="suggestions"></div>
+        </div>
+
+        <div class="quick-cities" id="quickCities">
+            <span class="city-chip" onclick="fetchWeather('Delhi')">🇮🇳 Delhi</span>
+            <span class="city-chip" onclick="fetchWeather('London')">🇬🇧 London</span>
+            <span class="city-chip" onclick="fetchWeather('New York')">🇺🇸 New York</span>
+            <span class="city-chip" onclick="fetchWeather('Tokyo')">🇯🇵 Tokyo</span>
+            <span class="city-chip" onclick="fetchWeather('Dubai')">🇦🇪 Dubai</span>
+            <span class="city-chip" onclick="fetchWeather('Sydney')">🇦🇺 Sydney</span>
+            <span class="city-chip" onclick="fetchWeather('Paris')">🇫🇷 Paris</span>
+            <span class="city-chip" onclick="fetchWeather('Toronto')">🇨🇦 Toronto</span>
+            <span class="city-chip" onclick="fetchWeather('Singapore')">🇸🇬 Singapore</span>
+            <span class="city-chip" onclick="fetchWeather('Cairo')">🇪🇬 Cairo</span>
+            <span class="city-chip" onclick="fetchWeather('São Paulo')">🇧🇷 São Paulo</span>
+            <span class="city-chip" onclick="fetchWeather('Moscow')">🇷🇺 Moscow</span>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div class="loading-text">Fetching atmospheric data</div>
+        </div>
+
+        <div class="error-msg" id="errorMsg">
+            <div class="error-icon">🌫️</div>
+            <div id="errorText">City not found. Please try another search.</div>
+        </div>
+
+        <main id="content">
+            <div class="alert-band" id="alertBand">
+                <span>⚠️</span>
+                <span id="alertText"></span>
+            </div>
+
+            <section class="hero" id="heroCard">
+                <div class="hero-top">
+                    <div>
+                        <div class="hero-location" id="heroCity"></div>
+                        <div class="hero-country" id="heroCountry"></div>
+                    </div>
+                    <div class="hero-temp-block">
+                        <div class="hero-temp" id="heroTemp"></div>
+                        <div class="hero-feels" id="heroFeels"></div>
+                    </div>
+                </div>
+                <div class="hero-desc" id="heroDesc"></div>
+                <div class="hero-stats">
+                    <div class="stat-pill"><div class="stat-label">Humidity</div><div class="stat-value" id="statHumidity"></div></div>
+                    <div class="stat-pill"><div class="stat-label">Wind</div><div class="stat-value" id="statWind"></div></div>
+                    <div class="stat-pill"><div class="stat-label">Visibility</div><div class="stat-value" id="statVis"></div></div>
+                    <div class="stat-pill"><div class="stat-label">Pressure</div><div class="stat-value" id="statPressure"></div></div>
+                    <div class="stat-pill"><div class="stat-label">Dew Point</div><div class="stat-value" id="statDew"></div></div>
+                    <div class="stat-pill"><div class="stat-label">Cloud Cover</div><div class="stat-value" id="statCloud"></div></div>
+                </div>
+            </section>
+
+            <div class="section-label">7-Day Forecast</div>
+            <div class="forecast-grid" id="forecastGrid"></div>
+
+            <div class="section-label">Hourly — Next 24 Hours</div>
+            <div class="hourly-wrap">
+                <div class="hourly-track" id="hourlyTrack"></div>
+            </div>
+
+            <div class="aqi-row">
+                <div class="info-card">
+                    <div class="info-card-title">Air Quality Index</div>
+                    <div class="aqi-value" id="aqiVal"></div>
+                    <div class="aqi-label" id="aqiLabel"></div>
+                    <div class="aqi-bar-bg"><div class="aqi-bar" id="aqiBar"></div></div>
+                </div>
+                <div class="info-card">
+                    <div class="info-card-title">UV Index</div>
+                    <div class="uv-value" id="uvVal"></div>
+                    <div class="uv-desc" id="uvDesc"></div>
+                    <div class="uv-hours" id="uvHours"></div>
+                </div>
+            </div>
+
+            <section class="sun-moon-card">
+                <div class="info-card-title" style="margin-bottom:16px">Sun & Moon</div>
+                <div class="sun-row">
+                    <div class="sun-item">
+                        <div class="sun-icon">🌅</div>
+                        <div class="sun-time" id="sunriseTime"></div>
+                        <div class="sun-label">Sunrise</div>
+                    </div>
+                    <div class="sun-arc">
+                        <svg viewBox="0 0 180 80" fill="none">
+                            <path d="M10 70 Q90 -10 170 70" stroke="rgba(79,195,247,0.2)" stroke-width="2" fill="none"/>
+                            <circle id="sunDot" cx="90" cy="20" r="6" fill="#ffb347" opacity="0.9"/>
+                            <line x1="10" y1="72" x2="170" y2="72" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+                        </svg>
+                    </div>
+                    <div class="sun-item">
+                        <div class="sun-icon">🌇</div>
+                        <div class="sun-time" id="sunsetTime"></div>
+                        <div class="sun-label">Sunset</div>
+                    </div>
+                    <div class="sun-item">
+                        <div class="sun-icon">🌑</div>
+                        <div class="sun-time" id="moonPhase"></div>
+                        <div class="sun-label">Moon Phase</div>
+                    </div>
+                    <div class="sun-item">
+                        <div class="sun-icon">⏱️</div>
+                        <div class="sun-time" id="dayLength"></div>
+                        <div class="sun-label">Day Length</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            Data via Open-Meteo & Open-Meteo Geocoding APIs · Free, no key required · Updates every 15 min
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
